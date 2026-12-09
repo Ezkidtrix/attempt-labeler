@@ -49,13 +49,19 @@
 		"label-styles": {
 			"type": "title",
 			"name": "Label Styles",
-			"description": "The options related to customizations the looks of labels."
+			"description": "The options related to customizations the visual appearance of labels."
 		},
 		"color": {
 			"type": "rgb",
 			"name": "Label Color",
 			"default": "#ffffff",
 			"enable-if": "enable-mod && !random-color"
+		},
+		"random-color": {
+			"type": "bool",
+			"name": "Random Color",
+			"description": "Changes labels to be a random color everytime a new label is created.",
+			"default": false
 		},
 		"opacity": {
 			"type": "float",
@@ -72,12 +78,6 @@
 				"slider": false
 			},
 			"enable-if": "enable-mod"
-		},
-		"random-color": {
-			"type": "bool",
-			"name": "Random Color",
-			"description": "Changes labels to be a random color everytime a new label is created.",
-			"default": false
 		},
 		"label-properties": {
 			"type": "title",
