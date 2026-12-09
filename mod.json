@@ -8,7 +8,7 @@
 	},
 	"id": "ezkidtrix.attempt-labeler",
 	"name": "Attempt Labeler",
-	"version": "v1.1.3",
+	"version": "v2.0.0",
 	"developer": "Ezkidtrix",
 	"description": "adds a fun label where you last died",
 	"dependencies": {

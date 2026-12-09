@@ -81,7 +81,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 
   void destroyPlayer(PlayerObject* plr, GameObject* obj) {
     PlayLayer::destroyPlayer(plr, obj);
-    if (!settings.enabled || !plr->isVanillaPlayer() || m_isEditor) return;
+    if (!settings.enabled || !plr->isVanillaPlayer() || !plr->m_isDead || m_isEditor) return;
 
     if (m_fields->m_labels.size() >= settings.maxLabels) {
       auto label = m_fields->m_labels[0];
