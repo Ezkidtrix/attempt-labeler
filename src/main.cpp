@@ -84,7 +84,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 
   void destroyPlayer(PlayerObject* plr, GameObject* obj) {
     PlayLayer::destroyPlayer(plr, obj);
-    if (!settings.enabled || !plr->isVanillaPlayer() || !plr->m_isDead || m_isEditor) return;
+    if (!settings.enabled || !plr->isVanillaPlayer() || m_isEditor) return;
 
     if (m_fields->m_labels.size() >= settings.maxLabels) {
       auto label = m_fields->m_labels[0];
@@ -99,10 +99,10 @@ class $modify(MyPlayLayer, PlayLayer) {
     std::string text = phrases[random(0, phrases.size() - 1)];
     auto label = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
 
-    label->setScale(std::clamp(settings.scale, 0.05f, 5.0f));
+    label->setScale(std::clamp(settings.scale, 0.1f, 5.0f));
     label->setPosition(CCPoint{ plrX, plrY + settings.yoff });
 
-    label->setOpacity(static_cast<GLubyte>(settings.opacity));
+    label->setOpacity(static_cast<GLubyte>(std::floor(settings.opacity * 255)));
     label->setColor(!settings.randomColor ? settings.color : randomColor());
 
     m_objectLayer->addChild(label, 1000);
