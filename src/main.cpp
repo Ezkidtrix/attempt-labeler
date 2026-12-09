@@ -75,11 +75,8 @@ class $modify(MyPlayLayer, PlayLayer) {
   };
 
   bool init(GJGameLevel* lvl, bool replay) {
-    if (!PlayLayer::init(lvl, replay)) return false;
-    if (!settings.enabled) return true;
-
-    getPhrases();
-    return true;
+    if (settings.enabled) getPhrases();
+    return PlayLayer::init(lvl, replay);
   }
 
   void destroyPlayer(PlayerObject* plr, GameObject* obj) {
@@ -124,14 +121,6 @@ class $modify(MyPlayLayer, PlayLayer) {
     return dis(gen);
   }
 
-  std::string randomLabel() {
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-  
-    static std::uniform_int_distribution<> dis(0, phrases.size() - 1);
-    return phrases[dis(gen)];
-  }
-
   ccColor3B randomColor() {
     return ccc3(
       static_cast<GLubyte>(random(0, 255)),
@@ -143,13 +132,16 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 $on_mod(Loaded) {
   getPhrases();
-  settings.enabled = Mod::get()->getSettingValue<bool>("enabled");
+
+  settings.enabled = Mod::get()->getSettingValue<bool>("enable-mod");
   settings.maxLabels = Mod::get()->getSettingValue<int>("max-labels");
 
-  settings.yoff = Mod::get()->getSettingValue<int>("y-offset");
-  settings.scale = Mod::get()->getSettingValue<float>("scale");
+  settings.color = Mod::get()->getSettingValue<ccColor3B>("color");
+  settings.opacity = Mod::get()->getSettingValue<float>("opacity");
+  settings.randomColor = Mod::get()->getSettingValue<bool>("random-color");
 
-  settings.color = Mod::get()->getSettingValue<ccColor3B>("text-color");
+  settings.scale = Mod::get()->getSettingValue<float>("scale");
+  settings.yoff = Mod::get()->getSettingValue<int>("y-offset");
 
   listenForSettingChanges<bool>("enable-mod", [](bool value) {
     settings.enabled = value;
