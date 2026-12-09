@@ -72,7 +72,8 @@
 		},
 		"label-properties": {
 			"type": "title",
-			"name": "Label Properties"
+			"name": "Label Properties",
+			"description": "Properties of how labels are displayed on the screen in-game."
 		},
 		"scale": {
 			"type": "float",
