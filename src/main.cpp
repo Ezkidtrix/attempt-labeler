@@ -2,13 +2,15 @@
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 
-#include <ccTypes.h>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 
-#include <fstream>
 #include <string>
+#include <ccTypes.h>
 #include <vector>
+#include <random>
+
+#include <fstream>
 #include <filesystem>
 
 using namespace geode::prelude;
@@ -51,7 +53,7 @@ void getPhrases() {
   };
   phrases.clear();
 
-  auto path = Mod::get()->getSaveDir() / "phrases.txt";
+  auto path = (Mod::get()->getSaveDir() / "phrases.txt").c_str();
   std::error_code ec;
 
   if (std::filesystem::exists(path, ec)) {
@@ -69,7 +71,7 @@ std::string randomLabel() {
   static std::random_device rd;
   static std::mt19937 gen(rd());
 
-  std::uniform_int_distribution<> dis(0, phrases.size() - 1);
+  static std::uniform_int_distribution<> dis(0, phrases.size() - 1);
   return phrases[dis(gen)];
 }
 
@@ -78,8 +80,8 @@ class $modify(MyPlayLayer, PlayLayer) {
     std::vector<CCLabelBMFont*> m_labels;
   };
 
-  bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-    if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+  bool init(GJGameLevel* lvl, bool replay) {
+    if (!PlayLayer::init(lvl, replay)) return false;
     if (!settings.enabled) return true;
 
     this->addOnExitCallback([this]() {
@@ -91,9 +93,9 @@ class $modify(MyPlayLayer, PlayLayer) {
     return true;
   }
 
-  void destroyPlayer(PlayerObject* player, GameObject* object) {
-    PlayLayer::destroyPlayer(player, object);
-    if (!settings.enabled || !player->isVanillaPlayer() || !player->m_isDead || m_isEditor) return;
+  void destroyPlayer(PlayerObject* plr, GameObject* obj) {
+    PlayLayer::destroyPlayer(plr, obj);
+    if (!settings.enabled || !plr->isVanillaPlayer() || !plr->m_isDead || m_isEditor) return;
 
     if (m_fields->m_labels.size() >= settings.maxLabels) {
       auto label = m_fields->m_labels[0];
@@ -106,7 +108,7 @@ class $modify(MyPlayLayer, PlayLayer) {
     auto label = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
 
     label->setScale(std::clamp(settings.scale, 0.1f, 5.0f));
-    label->setPosition(CCPoint{ player->getPositionX(), player->getPositionY() + settings.yoff });
+    label->setPosition(CCPoint{ plr->getPositionX(), plr->getPositionY() + settings.yoff });
 
     label->setColor(settings.color);
     m_objectLayer->addChild(label, 1000);

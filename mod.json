@@ -1,14 +1,14 @@
 {
-	"geode": "5.10.1",
+	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "ezkidtrix.attempt-labeler",
 	"name": "Attempt Labeler",
-	"version": "v1.1.3",
+	"version": "v2.0.0",
 	"developer": "Ezkidtrix",
 	"description": "places a fun label where you last died",
 	"dependencies": {
@@ -37,10 +37,16 @@
 			"type": "title",
 			"name": "Label Options"
 		},
+		"text-color": {
+			"type": "rgb",
+			"name": "Text Color",
+			"default": "#ffffff",
+			"enable-if": "enabled"
+		},
 		"scale": {
 			"type": "float",
 			"name": "Scale",
-			"description": "Changes the scale of each label",
+			"description": "Changes the scale of all labels globally.",
 			"default": 0.6,
 			"min": 0.1,
 			"max": 5.0,
@@ -53,12 +59,6 @@
 			"default": 40,
 			"min": -100,
 			"max": 100,
-			"enable-if": "enabled"
-		},
-		"text-color": {
-			"type": "rgb",
-			"name": "Text Color",
-			"default": "#ffffff",
 			"enable-if": "enabled"
 		}
 	}
