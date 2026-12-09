@@ -17,12 +17,14 @@ using namespace geode::prelude;
 
 struct Settings {
   bool enabled = true;
-  int maxLabels = 10;
-  
-  int yoff = 30;
-  float scale = 0.6f;
+  int maxLabels = 5;
 
   ccColor3B color;
+  float opacity = 1.f;
+  bool randomColor = false;
+  
+  float scale = 0.5f;
+  int yoff = 40;
 };
 static Settings settings;
 
@@ -67,14 +69,6 @@ void getPhrases() {
   }
 }
 
-std::string randomLabel() {
-  static std::random_device rd;
-  static std::mt19937 gen(rd());
-
-  static std::uniform_int_distribution<> dis(0, phrases.size() - 1);
-  return phrases[dis(gen)];
-}
-
 class $modify(MyPlayLayer, PlayLayer) {
   struct Fields {
     std::vector<CCLabelBMFont*> m_labels;
@@ -83,11 +77,6 @@ class $modify(MyPlayLayer, PlayLayer) {
   bool init(GJGameLevel* lvl, bool replay) {
     if (!PlayLayer::init(lvl, replay)) return false;
     if (!settings.enabled) return true;
-
-    this->addOnExitCallback([this]() {
-      for (auto label : m_fields->m_labels) m_objectLayer->removeChild(label);
-      m_fields->m_labels.clear();
-    });
 
     getPhrases();
     return true;
@@ -103,17 +92,52 @@ class $modify(MyPlayLayer, PlayLayer) {
       m_objectLayer->removeChild(label);
       m_fields->m_labels.erase(m_fields->m_labels.begin());
     }
-    
-    std::string text = randomLabel();
+
+    float plrX = plr->getPositionX();
+    float plrY = plr->getPositionY();
+
+    std::string text = phrases[random(0, phrases.size() - 1)];
     auto label = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
 
-    label->setScale(std::clamp(settings.scale, 0.1f, 5.0f));
-    label->setPosition(CCPoint{ plr->getPositionX(), plr->getPositionY() + settings.yoff });
+    label->setScale(std::clamp(settings.scale, 0.05f, 5.0f));
+    label->setPosition(CCPoint{ plrX, plrY + settings.yoff });
 
-    label->setColor(settings.color);
+    label->setOpacity(static_cast<GLubyte>(settings.opacity));
+    label->setColor(!settings.randomColor ? settings.color : randomColor());
+
     m_objectLayer->addChild(label, 1000);
-
     m_fields->m_labels.push_back(label);
+  }
+
+  void onQuit() {
+    for (auto label : m_fields->m_labels) m_objectLayer->removeChild(label);
+    m_fields->m_labels.clear();
+
+    PlayLayer::onQuit();
+  }
+
+  int random(int min, int max) {
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+  
+    static std::uniform_int_distribution<> dis(min, max);
+    return dis(gen);
+  }
+
+  std::string randomLabel() {
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+  
+    static std::uniform_int_distribution<> dis(0, phrases.size() - 1);
+    return phrases[dis(gen)];
+  }
+
+  ccColor3B randomColor() {
+    return ccc3(
+      static_cast<GLubyte>(random(0, 255)),
+      static_cast<GLubyte>(random(0, 255)),
+      static_cast<GLubyte>(random(0, 255))
+    );
   }
 };
 
@@ -127,21 +151,27 @@ $on_mod(Loaded) {
 
   settings.color = Mod::get()->getSettingValue<ccColor3B>("text-color");
 
-  listenForSettingChanges<bool>("enabled", [](bool value) {
+  listenForSettingChanges<bool>("enable-mod", [](bool value) {
     settings.enabled = value;
   });
   listenForSettingChanges<int>("max-labels", [](int value) {
     settings.maxLabels = value;
   });
 
-  listenForSettingChanges<int>("y-offset", [](int value) {
-    settings.yoff = value;
+  listenForSettingChanges<ccColor3B>("color", [](ccColor3B value) {
+    settings.color = value;
   });
+  listenForSettingChanges<float>("opacity", [](float value) {
+    settings.opacity = value;
+  });
+  listenForSettingChanges<bool>("random-color", [](bool value) {
+    settings.randomColor = value;
+  });
+
   listenForSettingChanges<float>("scale", [](float value) {
     settings.scale = value;
   });
-
-  listenForSettingChanges<ccColor3B>("text-color", [](ccColor3B value) {
-    settings.color = value;
+  listenForSettingChanges<int>("y-offset", [](int value) {
+    settings.yoff = value;
   });
 };
