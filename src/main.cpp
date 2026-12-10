@@ -141,7 +141,7 @@ class $modify(MyPauseLayer, PauseLayer) {
     PauseLayer::customSetup();
     if (!settings.enabled) return;
 
-    m_fields->m_menu = this->m_mainLayer->getChildByID("left-button-menu");
+    m_fields->m_menu = this->m_mainLayer->getChildByID("right-button-menu");
     if (!m_fields->m_menu) return;
 
     this->setupButton();
