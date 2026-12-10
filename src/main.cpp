@@ -154,7 +154,7 @@ class $modify(MyPauseLayer, PauseLayer) {
     auto btnSpr = CCLabelBMFont::create("Aa", "bigFont.fnt");
     if (!bgSpr || !btnSpr) return;
 
-    btnSpr->setScale(0.7f);
+    btnSpr->setScale(0.6f);
     btnSpr->setAnchorPoint({ 0.5f, 0.5f });
     btnSpr->setPosition(bgSpr->getContentSize() / 2);
 
