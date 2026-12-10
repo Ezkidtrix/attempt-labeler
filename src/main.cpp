@@ -1,8 +1,9 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/modify/PlayerObject.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 
 #include <Geode/loader/SettingV3.hpp>
+#include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 
 #include <string>
@@ -18,6 +19,7 @@ using namespace geode::prelude;
 struct Settings {
   bool enabled = true;
   int maxLabels = 5;
+  bool pauseButton = true;
 
   ccColor3B color;
   float opacity = 1.f;
@@ -106,11 +108,11 @@ class $modify(MyPlayLayer, PlayLayer) {
     m_fields->m_labels.push_back(label);
   }
 
-  void onQuit() {
+  void keyBackClicked() {
     for (auto label : m_fields->m_labels) m_objectLayer->removeChild(label);
     m_fields->m_labels.clear();
 
-    PlayLayer::onQuit();
+    PlayLayer::keyBackClicked();
   }
 
   int random(int min, int max) {
@@ -130,11 +132,58 @@ class $modify(MyPlayLayer, PlayLayer) {
   }
 };
 
+class $modify(MyPauseLayer, PauseLayer) {
+  struct Fields {
+    CCNode* m_menu;
+  };
+
+  void customSetup() {
+    PauseLayer::customSetup();
+    if (!settings.enabled) return;
+
+    m_fields->m_menu = this->m_mainLayer->getChildByID("left-button-menu");
+    if (!m_fields->m_menu) return;
+
+    this->setupButton();
+  }
+
+  void setupButton() {
+    if (!settings.enabled || !m_fields->m_menu) return;
+
+    auto bgSpr = CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png");
+    auto btnSpr = CCLabelBMFont::create("Aa", "bigFont.fnt");
+    if (!bgSpr || !btnSpr) return;
+
+    btnSpr->setScale(0.7f);
+    btnSpr->setAnchorPoint({ 0.5f, 0.5f });
+    btnSpr->setPosition(bgSpr->getContentSize() / 2);
+
+    bgSpr->addChild(btnSpr);
+    bgSpr->setScale(0.575f);
+
+    auto btn = CCMenuItemSpriteExtra::create(
+      bgSpr, nullptr, this, menu_selector(MyPauseLayer::openSettings)
+    );
+    if (!btn) return;
+
+    btn->setID("attempt-labeler-btn");
+    btn->setZOrder(-1);
+
+    m_fields->m_menu->addChild(btn);
+    m_fields->m_menu->updateLayout();
+  }
+
+  void openSettings(CCObject*) {
+    geode::openSettingsPopup(Mod::get());
+  }
+};
+
 $on_mod(Loaded) {
   getPhrases();
 
   settings.enabled = Mod::get()->getSettingValue<bool>("enable-mod");
   settings.maxLabels = Mod::get()->getSettingValue<int>("max-labels");
+  settings.pauseButton = Mod::get()->getSettingValue<bool>("pause-button");
 
   settings.color = Mod::get()->getSettingValue<ccColor3B>("color");
   settings.opacity = Mod::get()->getSettingValue<float>("opacity");
@@ -148,6 +197,9 @@ $on_mod(Loaded) {
   });
   listenForSettingChanges<int>("max-labels", [](int value) {
     settings.maxLabels = value;
+  });
+  listenForSettingChanges<bool>("pause-button", [](bool value) {
+    settings.pauseButton = value;
   });
 
   listenForSettingChanges<ccColor3B>("color", [](ccColor3B value) {

@@ -8,7 +8,7 @@
 	},
 	"id": "ezkidtrix.attempt-labeler",
 	"name": "Attempt Labeler",
-	"version": "v2.0.0",
+	"version": "v2.0.1",
 	"developer": "Ezkidtrix",
 	"description": "adds a fun label where you last died",
 	"dependencies": {
@@ -34,7 +34,7 @@
 			"type": "int",
 			"name": "Maximum Labels",
 			"description": "The maximum number of labels that can be displayed at once.",
-			"default": 10,
+			"default": 5,
 			"min": 1,
 			"max": 100,
 			"control": {
@@ -45,6 +45,12 @@
 				"slider": false
 			},
 			"enable-if": "enable-mod"
+		},
+		"pause-button": {
+			"type": "bool",
+			"name": "Pause Menu Button",
+			"description": "Toggles the visibility of the button to change mod settings in the in-game pause menu.",
+			"default": true
 		},
 		"label-styles": {
 			"type": "title",

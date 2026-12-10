@@ -1,5 +1,6 @@
 # Attempt Labeler
-A very simple geode mod that puts a label above the object that killed you. So, when you get back to that part you can have something to motivate to get further!\
+A simple mod that puts a label above your last location. So, when you get back to that part you can have something to motivate to get further!\
+If you would like to customize any of the mod's settings, you can either go into the mod's settings in the geode menu, or click the button in the in-game pause menu.\
 
 ## How to edit labels
 1. Open the mod's save directory (typical paths are below)\
