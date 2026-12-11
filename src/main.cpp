@@ -115,6 +115,11 @@ class $modify(MyPlayLayer, PlayLayer) {
     PlayLayer::keyBackClicked();
   }
 
+  void removeLabels() {
+    for (auto* label : m_fields->m_labels) m_objectLayer->removeChild(label);
+    m_fields->m_labels.clear();
+  }
+
   int random(int min, int max) {
     static std::random_device rd;
     static std::mt19937 gen(rd());
@@ -139,7 +144,6 @@ class $modify(MyPauseLayer, PauseLayer) {
 
   void customSetup() {
     PauseLayer::customSetup();
-    if (!settings.enabled) return;
 
     m_fields->m_menu = this->m_mainLayer->getChildByID("right-button-menu");
     if (!m_fields->m_menu) return;
@@ -148,13 +152,13 @@ class $modify(MyPauseLayer, PauseLayer) {
   }
 
   void setupButton() {
-    if (!settings.enabled || !m_fields->m_menu) return;
+    if (!m_fields->m_menu) return;
 
     auto bgSpr = CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png");
     auto btnSpr = CCLabelBMFont::create("Aa", "bigFont.fnt");
     if (!bgSpr || !btnSpr) return;
 
-    btnSpr->setScale(0.6f);
+    btnSpr->setScale(0.575f);
     btnSpr->setAnchorPoint({ 0.5f, 0.5f });
     btnSpr->setPosition(bgSpr->getContentSize() / 2);
 
@@ -180,6 +184,11 @@ class $modify(MyPauseLayer, PauseLayer) {
 
 $on_mod(Loaded) {
   getPhrases();
+
+  ButtonSettingPressedEventV3(Mod::get(), "remove-labels").listen([](auto key) {
+    auto* playLayer = PlayLayer::get();
+    if (playLayer && key == "remove-btn") static_cast<MyPlayLayer*>(playLayer)->removeLabels();
+  }).leak();
 
   settings.enabled = Mod::get()->getSettingValue<bool>("enable-mod");
   settings.maxLabels = Mod::get()->getSettingValue<int>("max-labels");
